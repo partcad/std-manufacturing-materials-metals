@@ -10,7 +10,7 @@ name: //pub/std/manufacturing/material/metal
 # partcad/partcad#755). Before it, a density was read in g/mm^3, in which the
 # same substance is a number a million times smaller.
 #
-# 0.10.21 is the first release with partcad/partcad's parametric-materials
+# 0.10.23 is the first release with partcad/partcad's parametric-materials
 # change, which this file is written against: the bounds on a parameter
 # ('min:'/'max:'), the table functions the computed values are written with
 # ('pick', 'interpolate', 'interpolate_color'), a number computed from a
@@ -19,7 +19,7 @@ name: //pub/std/manufacturing/material/metal
 # and it does not know an enrich, so names such as 'al-6061-t6' would not
 # resolve to what they name. It is refused here rather than left to load a
 # catalogue it cannot read.
-partcad: ">=0.10.21"
+partcad: ">=0.10.23"
 
 desc: Standard metals and alloys, as PartCAD materials.
 
