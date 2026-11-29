@@ -42,6 +42,9 @@ desc: Standard metals and alloys, as PartCAD materials.
 #   'brass;zinc=0.35'. A temper or condition the standard names is a string
 #   from the list it may be; anything numbered is a number, with 'min:' and
 #   'max:' where the data behind it ends, and a value outside them is refused.
+#   Where only some numbers have data - an ISO 898-1 property class, an ASTM
+#   grade - 'enum:' lists those as well (as text, which is how the schema has
+#   an enum's values written), and any other number is refused too.
 #   Named without values a material is its defaults, which state what it
 #   stated before it had parameters, to the digit. Where it stated nothing for
 #   want of a condition - a 4340 with no temper, a copper with no temper, a
@@ -638,6 +641,7 @@ materials:
         default: 10.9
         min: 8.8
         max: 12.9
+        enum: ["8.8", "9.8", "10.9", "12.9"]
         desc: "ISO 898-1 property class: 8.8, 9.8, 10.9 or 12.9 (8.8 as for diameters up to 16 mm)"
     # The class's minima, ISO 898-1:2013 Table 3, as Wurth Industrie reproduces
     # its Tables 2 and 3 (https://prueflabor.wuerth-industrie.com/web/media/en/pictures/wuerthindustrie/technikportal/dinokapitel/Kapitel_01_DINO_techn_Teil.pdf):
@@ -1022,10 +1026,12 @@ materials:
       - conductive
       - thermally-conductive
   # Brass by its zinc content, through the CDA's binary copper-zinc alloys at
-  # their nominal zinc: 0.05 C21000 (gilding metal), 0.10 C22000 (commercial
-  # bronze), 0.15 C23000 (red brass), 0.20 C24000 (low brass), 0.30 C26000
-  # (cartridge brass), 0.35 C27000 (yellow brass), 0.40 C28000 (Muntz metal);
-  # interpolated between them. Lead is not a parameter: what it buys is how the
+  # their nominal zinc: 0.10 C22000 (commercial bronze), 0.15 C23000 (red
+  # brass), 0.20 C24000 (low brass), 0.30 C26000 (cartridge brass), 0.35 C27000
+  # (yellow brass), 0.40 C28000 (Muntz metal); interpolated between them. It
+  # starts at 0.10 because the CDA gives no annealed (OS025) yield for C21000,
+  # gilding metal at 0.05, and this states one at every zinc it takes: gilding
+  # metal is brass-c210 below, with the values the CDA does give. Lead is not a parameter: what it buys is how the
   # brass machines, which no field here states, and otherwise free-machining
   # C36000 is within a per cent of unleaded C27000 in density and conductivity
   # (7 in modulus) - so brass-c360 below keeps the values of its own.
@@ -1034,23 +1040,23 @@ materials:
       zinc:
         type: float
         default: 0.3
-        min: 0.05
+        min: 0.1
         max: 0.4
-        desc: "Zinc, mass fraction, 0.05 to 0.4: 0.3 is cartridge brass (C26000), the default; the rest copper"
+        desc: "Zinc, mass fraction, 0.1 to 0.4: 0.3 is cartridge brass (C26000), the default; the rest copper"
     formal: "CuZn%round(zinc * 100)%"
     full: "Brass CuZn%round(zinc * 100)% (copper-zinc alloy)"
     desc: |
-      Copper and zinc and nothing else of note, from the gilding metal of
-      medals, emblems and bullet jackets at 5 per cent zinc through cartridge
+      Copper and zinc and nothing else of note, from the commercial bronze of
+      grillwork and costume jewellery at 10 per cent zinc through cartridge
       brass at 30 - ammunition cases, radiator tanks, lamp fixtures, eyelets -
       to Muntz metal at 40, which is forged hot rather than formed cold. The
       more zinc, the yellower, cheaper and stronger it is, and the worse it
       conducts heat.
     url: https://en.wikipedia.org/wiki/Brass
-    density: "%interpolate(zinc, [0.05, 0.1, 0.15, 0.2, 0.3, 0.35, 0.4], [8860, 8800, 8750, 8670, 8530, 8470, 8390])%" # kg/m^3; CDA, each alloy above; interpolated.
-    youngsModulus: "%interpolate(zinc, [0.05, 0.1, 0.15, 0.2, 0.3, 0.35, 0.4], [1.17e+11, 1.17e+11, 1.17e+11, 1.1e+11, 1.1e+11, 1.03e+11, 1.03e+11])%" # Pa, in tension; CDA, each alloy above (17000, 16000 and 15000 ksi); interpolated.
-    yieldStrength: "%interpolate(zinc, [0.1, 0.15, 0.2, 0.3, 0.35, 0.4], [9.65e+7, 1.1e+8, 1.17e+8, 1.31e+8, 1.31e+8, 1.45e+8])%" # Pa, annealed, typical, at 0.5 % extension under load; CDA, flat products annealed to a 0.025 mm grain (OS025: 14, 16, 17, 19 and 19 ksi) and C28000 annealed (O61, 21 ksi); interpolated. C21000 has no OS025 row, so below 0.10 zinc it is C22000's.
-    thermalConductivity: "%interpolate(zinc, [0.05, 0.1, 0.15, 0.2, 0.3, 0.35, 0.4], [234, 189, 159, 140, 121, 116, 123])%" # W/(m*K), 68 F (20 C); CDA, each alloy above (135, 109, 92, 81, 70, 67 and 71 Btu/(ft*h*F)); interpolated.
+    density: "%interpolate(zinc, [0.1, 0.15, 0.2, 0.3, 0.35, 0.4], [8800, 8750, 8670, 8530, 8470, 8390])%" # kg/m^3; CDA, each alloy above; interpolated.
+    youngsModulus: "%interpolate(zinc, [0.1, 0.15, 0.2, 0.3, 0.35, 0.4], [1.17e+11, 1.17e+11, 1.1e+11, 1.1e+11, 1.03e+11, 1.03e+11])%" # Pa, in tension; CDA, each alloy above (17000, 16000 and 15000 ksi); interpolated.
+    yieldStrength: "%interpolate(zinc, [0.1, 0.15, 0.2, 0.3, 0.35, 0.4], [9.65e+7, 1.1e+8, 1.17e+8, 1.31e+8, 1.31e+8, 1.45e+8])%" # Pa, annealed, typical, at 0.5 % extension under load; CDA, flat products annealed to a 0.025 mm grain (OS025: 14, 16, 17, 19 and 19 ksi) and C28000 annealed (O61, 21 ksi); interpolated.
+    thermalConductivity: "%interpolate(zinc, [0.1, 0.15, 0.2, 0.3, 0.35, 0.4], [189, 159, 140, 121, 116, 123])%" # W/(m*K), 68 F (20 C); CDA, each alloy above (109, 92, 81, 70, 67 and 71 Btu/(ft*h*F)); interpolated.
     color: ":brass;zinc=%zinc%"
     tags:
       - metal
@@ -1072,6 +1078,27 @@ materials:
       Chinese one.
     url: https://en.wikipedia.org/wiki/Muntz_metal
     poissonsRatio: 0.34 # CuZn40 (CW509L); room temperature reference value (CDA states none). https://www.wieland.com/de/content/download/9959/file/Z20_RP_EN.pdf
+  # Gilding metal, C21000 (CuZn5), on its own rather than as 'brass;zinc=0.05':
+  # the CDA gives it no annealed (OS025) yield, so it states none, and an
+  # analysis falls back to its own default rather than to commercial bronze's
+  # yield, which would overstate the softer alloy's.
+  brass-c210:
+    formal: C210
+    full: Gilding metal C210 (CuZn5)
+    desc: |
+      Gilding metal, 95/5 copper-zinc: the softest and reddest of the plain
+      brasses. Coins, medals, emblems, jewellery and bullet jackets.
+    url: https://en.wikipedia.org/wiki/Gilding_metal
+    density: 8860 # kg/m^3; CDA C21000, https://alloys.copper.org/alloy/C21000
+    youngsModulus: 1.17e+11 # Pa, in tension; CDA C21000 (17000 ksi).
+    thermalConductivity: 234 # W/(m*K), 68 F (20 C); CDA C21000 (135 Btu/(ft*h*F)).
+    color: ":brass;zinc=0.05"
+    tags:
+      - metal
+      - copper
+      - brass
+      - formable
+      - corrosion-resistant
   brass-c360:
     formal: C360
     full: Free-machining brass C360
@@ -1237,6 +1264,7 @@ materials:
         default: 65
         min: 60
         max: 120
+        enum: ["60", "65", "80", "100", "120"]
         desc: "ASTM A536 grade, by its first number, the minimum tensile strength in ksi: 60 (60-40-18), 65 (65-45-12), 80 (80-55-06), 100 (100-70-03) or 120 (120-90-02)"
     formal: Ductile iron
     full: Ductile (nodular) cast iron
